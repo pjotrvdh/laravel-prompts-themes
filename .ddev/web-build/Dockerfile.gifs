@@ -1,0 +1,4 @@
+# Pillow and fonts, for drawing the README GIFs with scripts/draw-gifs.py.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-pil fonts-dejavu-core fonts-noto-color-emoji \
+    && rm -rf /var/lib/apt/lists/*

@@ -4,26 +4,32 @@ namespace Pjotrvdh\LaravelPromptsThemes;
 
 use Laravel\Prompts\Prompt;
 use Laravel\Prompts\Spinner;
-use Pjotrvdh\LaravelPromptsThemes\Themes\Spinner\SpinnerRendererDefault;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
 class PromptsThemesServiceProvider extends PackageServiceProvider
 {
-    public function configurePackage(Package $package) : void
+    public function configurePackage(Package $package): void
     {
         $package
             ->name('prompts-themes')
             ->hasConfigFile();
     }
 
-    public function packageRegistered(): void
+    public function packageBooted(): void
     {
-        if (config('prompts-themes.spinner') !== SpinnerRendererDefault::class) {
-            Prompt::addTheme('custom', [
-                Spinner::class => config('prompts-themes.spinner'),
-            ]);
-            Prompt::theme('custom');
+        $spinner = config('prompts-themes.spinner');
+
+        if ($spinner === null) {
+            return;
         }
+
+        // Resolved once here, so a wrong config fails at boot instead of when a spinner first shows.
+        $this->app->instance(SpinnerDefinition::class, SpinnerDefinition::fromConfig($spinner));
+
+        Prompt::addTheme('prompts-themes', [
+            Spinner::class => ConfiguredSpinnerRenderer::class,
+        ]);
+        Prompt::theme('prompts-themes');
     }
 }
